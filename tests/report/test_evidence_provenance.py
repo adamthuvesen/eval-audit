@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 
+import polars as pl
 import pytest
 
 from eval_audit.checks import check_evidence, check_paths, check_prepared_evidence
 from eval_audit.evidence import prepare_evidence
 from eval_audit.evidence_types import EvidenceSource
 from eval_audit.ingest.generic import load_run_records
+from eval_audit.report.markdown import render_report
 from eval_audit.report.presentation import resolve_study_presentation
 from eval_audit.report.provenance import (
     extract_residual_risks,
@@ -84,3 +87,64 @@ def test_canonical_source_never_imports_adapter_receipts(repo_root: Path) -> Non
     assert scouting.cost_recon_data == {}
     assert scouting.source_url == ""
     assert scouting.retrieved_at == ""
+
+
+def _byo_report(repo_root: Path, runs: pl.DataFrame, **study_updates: str) -> str:
+    study = StudySpec.from_yaml(repo_root / "examples" / "byo-minimal" / "study.yaml")
+    study = study.model_copy(update=study_updates)
+    return render_report(
+        analyze(study, runs, bootstrap_iterations=100),
+        study,
+        runs,
+        clock=lambda: datetime(2026, 1, 1, tzinfo=UTC),
+        git_commit="test",
+        fixture_sha256="0" * 64,
+        repo_root=repo_root,
+    )
+
+
+def test_report__byo_as_reported_cost_does_not_cite_hal(repo_root: Path) -> None:
+    runs = pl.read_parquet(repo_root / "examples" / "byo-minimal" / "runs.parquet").with_columns(
+        pl.lit("as_reported_only").alias("cost_provenance"),
+        pl.lit(None, dtype=pl.Float64).alias("reconstructed_per_task_cost_usd"),
+    )
+    report = _byo_report(repo_root, runs)
+    assert "> ⚠️ Cost provenance: as_reported_only" in report
+    assert "HAL" not in report
+    assert "**Divergences (per run):**" not in report
+
+
+def test_report__one_arm_without_cost_explains_the_suppression(repo_root: Path) -> None:
+    is_bob = pl.col("agent_id") == "bob"
+    runs = pl.read_parquet(repo_root / "examples" / "byo-minimal" / "runs.parquet").with_columns(
+        pl.when(is_bob)
+        .then(pl.lit("cost_not_available"))
+        .otherwise("cost_provenance")
+        .alias("cost_provenance"),
+        pl.when(~is_bob).then("reconstructed_per_task_cost_usd"),
+        pl.when(~is_bob).then("reported_run_total_cost_usd"),
+    )
+    report = _byo_report(repo_root, runs)
+    assert "See the **Cost provenance caveat** above" in report
+    assert "### Cost provenance caveat" in report
+    assert "**Cost-suppressed agents:**\n\n- `bob`\n\n" in report
+
+
+def test_report__run_dates_are_converted_to_utc(repo_root: Path) -> None:
+    runs = pl.read_parquet(repo_root / "examples" / "byo-minimal" / "runs.parquet").with_columns(
+        pl.lit(datetime(2026, 1, 2, 4, tzinfo=UTC))
+        .dt.convert_time_zone("America/Los_Angeles")
+        .alias("timestamp")
+    )
+    report = _byo_report(repo_root, runs, analysis_mode="preregistered")
+    assert "- **run_dates:** `2026-01-02` (UTC)" in report
+
+
+def test_report__model_arms_have_a_stable_order(repo_root: Path) -> None:
+    runs = pl.read_parquet(repo_root / "examples" / "byo-minimal" / "runs.parquet").with_columns(
+        pl.format("model-{}", pl.col("task_id")).alias("model_id")
+    )
+    report = _byo_report(repo_root, runs, analysis_mode="preregistered")
+    arms = [line for line in report.splitlines() if line.startswith("  - `alice` → ")]
+    assert len(arms) == 10
+    assert arms == sorted(arms)

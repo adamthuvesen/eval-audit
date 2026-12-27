@@ -38,6 +38,15 @@ def render_as_reported_only_caveat(cost_recon_data: dict[str, Any]) -> list[str]
     parts.append("### Cost provenance caveat\n")
     parts.append("> ⚠️ Cost provenance: as_reported_only")
     parts.append("")
+    if not cost_recon_data:
+        parts.append(
+            "The reported run-total cost is used directly because the run data "
+            "declares no reconciled per-task cost. Per-task cost analyses are "
+            "therefore unavailable for this study; cost figures below are derived "
+            "from the reported run-total divided by graded successes."
+        )
+        parts.append("")
+        return parts
     parts.append(
         "HAL's reported run-total cost is used directly because per-task cost "
         "reconstruction from token counts × pinned provider prices does not "

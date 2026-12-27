@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -81,7 +81,7 @@ def _model_arm_lines(runs: pl.DataFrame) -> list[str]:
     arm_summary = (
         runs.group_by(["agent_id", "model_id"])
         .agg(pl.col("run_id").n_unique().alias("n_runs"))
-        .sort("agent_id")
+        .sort("agent_id", "model_id")
     )
     parts = ["- **model_arms:**"]
     for row in arm_summary.iter_rows(named=True):
@@ -99,6 +99,8 @@ def _run_dates_line(runs: pl.DataFrame) -> str | None:
         return None
     ts_min = cast(datetime, with_ts["timestamp"].min())
     ts_max = cast(datetime, with_ts["timestamp"].max())
+    if ts_min.tzinfo is not None:
+        ts_min, ts_max = ts_min.astimezone(UTC), ts_max.astimezone(UTC)
     if ts_min == ts_max:
         return f"- **run_dates:** `{ts_min.date().isoformat()}` (UTC)"
     return f"- **run_dates:** `{ts_min.date().isoformat()}` to `{ts_max.date().isoformat()}` (UTC)"

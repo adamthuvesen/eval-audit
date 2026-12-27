@@ -205,3 +205,11 @@ def test_hal_gaia__errored_row_nulls_success_partial_and_reconstructed_cost(
     assert row["reconstructed_per_task_cost_usd"] is None
     # Reconciliation still passes because the full token-derived cost is
     # included in the per-(agent, run) sum.
+
+
+def test_hal_gaia__token_breakdown_covers_every_row_total(gaia_dir: Path) -> None:
+    from eval_audit.ingest.hal_gaia import HalGaiaAdapter
+
+    for row in HalGaiaAdapter().load(gaia_dir).iter_rows(named=True):
+        assert sum(v or 0 for v in row["tokens_in_by_model"].values()) == row["tokens_in"]
+        assert sum(v or 0 for v in row["tokens_out_by_model"].values()) == row["tokens_out"]

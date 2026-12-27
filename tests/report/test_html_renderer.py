@@ -166,3 +166,13 @@ def test_html_report__not_written_when_markdown_rendering_refuses(
 
     assert result.exit_code != 0
     assert not (out_dir / "byo-minimal" / "report.html").exists()
+
+
+def test_html_report__numbered_items_keep_their_numbers() -> None:
+    """Items separated by blank lines render as separate lists, which must not restart at 1."""
+    from eval_audit.report.html import render_html_report
+
+    html = render_html_report("## Residual risks\n\n1. first\n\n2. second\n", title="t")
+
+    assert "<ol><li>first</li></ol>" in html
+    assert '<ol start="2"><li>second</li></ol>' in html

@@ -164,3 +164,16 @@ def test_adapter_load__committed_fixture_contract(repo_root: Path) -> None:
     )
     assert (by_agent["n_tasks"] == TERMINAL_BENCH_2_TASK_COUNT).all()
     assert (by_agent["n_runs"] == TERMINAL_BENCH_2_RUNS_PER_AGENT).all()
+
+
+def test_build_canonical_frame__keeps_token_breakdown_of_every_agent() -> None:
+    frame = build_canonical_frame(
+        submissions={
+            "Mux__GPT-5.3-Codex": _submission("openai/gpt-5.3-codex", "GPT-5.3 Codex"),
+            "Mux__Claude-Opus-4.6": _submission("anthropic/claude-opus-4-6", "Claude Opus 4.6"),
+        }
+    )
+
+    for row in frame.iter_rows(named=True):
+        assert row["tokens_in_by_model"][row["model_id"]] == row["tokens_in"]
+        assert row["tokens_out_by_model"][row["model_id"]] == row["tokens_out"]

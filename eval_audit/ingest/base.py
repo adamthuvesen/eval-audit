@@ -101,10 +101,10 @@ def validate_run_records(frame: pl.DataFrame) -> None:
     assert_canonical_schema(frame)
     for idx, row in enumerate(frame.iter_rows(named=True)):
         row = dict(row)
-        for token_field in ("tokens_in_by_model", "tokens_out_by_model"):
-            value = row.get(token_field)
+        for struct_field in ("tokens_in_by_model", "tokens_out_by_model", "rerun_metadata"):
+            value = row.get(struct_field)
             if isinstance(value, dict):
-                row[token_field] = {k: v for k, v in value.items() if v is not None}
+                row[struct_field] = {k: v for k, v in value.items() if v is not None}
         try:
             RunRecord.model_validate(row)
         except ValidationError as exc:

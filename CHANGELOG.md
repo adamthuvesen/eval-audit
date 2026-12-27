@@ -41,6 +41,19 @@ SemVer tags so a reader can navigate the methodology history.
 - Unused report-pipeline internals and a decision-document path that the report
   discarded.
 
+### Fixed
+
+- Cost totals no longer depend on row order, which could turn an equal-cost tie into
+  Pareto domination and a `drop_from_shortlist` verdict.
+- Float noise no longer moves a zero bootstrap interval bound off zero, which changed the verdict.
+- The GAIA, TAU-bench, and Terminal-Bench loaders keep every model in the token breakdowns.
+  They dropped models that first appeared after row 100.
+- Runs with `rerun_metadata` keys on only some rows load.
+- `eval-audit init` quotes slugs that YAML reads as numbers, dates, or booleans.
+- Reports explain cost suppression when only one arm lacks cost, do not cite HAL for other
+  as-reported costs, convert run dates to UTC, and list model arms in a stable order.
+- HTML reports keep the numbers of numbered residual risks.
+
 ## [1.0.0] - 2026-05-03
 
 Inaugural PyPI-shaped release. Methodology and schema are stable; the contract

@@ -140,3 +140,12 @@ def test_hal_tau_bench__loaded_fixture_passes_adapter_validation(taubench_dir: P
     frame = adapter.load(taubench_dir)
 
     adapter.validate(frame)
+
+
+def test_hal_tau_bench__token_breakdown_covers_every_row_total(repo_root: Path) -> None:
+    from eval_audit.ingest.hal_tau_bench import HalTauBenchAdapter
+
+    frame = HalTauBenchAdapter().load(repo_root / "scouting" / "candidates" / "tau-bench")
+    for row in frame.iter_rows(named=True):
+        assert sum(v or 0 for v in row["tokens_in_by_model"].values()) == row["tokens_in"]
+        assert sum(v or 0 for v in row["tokens_out_by_model"].values()) == row["tokens_out"]
