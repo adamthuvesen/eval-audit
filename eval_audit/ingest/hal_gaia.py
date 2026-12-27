@@ -141,7 +141,8 @@ class HalGaiaAdapter:
                 )
             )
 
-        frame = pl.DataFrame(records, strict=False)
+        # Scan every row: keys missing from the inferred struct are dropped silently.
+        frame = pl.DataFrame(records, strict=False, infer_schema_length=None)
 
         # Reconciliation contract: per (agent, run), the full token-derived
         # reconstructed sum (including errored-row contributions) must match

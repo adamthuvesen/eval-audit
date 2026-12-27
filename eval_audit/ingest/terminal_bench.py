@@ -174,7 +174,8 @@ def build_canonical_frame(
         rows.extend(submission_rows)
         reference_tasks = _validate_reference_tasks(agent_id, agent_tasks, reference_tasks)
 
-    frame = pl.DataFrame(rows, strict=False)
+    # Scan every row: keys missing from the inferred struct are dropped silently.
+    frame = pl.DataFrame(rows, strict=False, infer_schema_length=None)
     TerminalBenchMuxAdapter().validate(frame)
     return frame
 

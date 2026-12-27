@@ -13,6 +13,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 import eval_audit
 
 
@@ -63,10 +65,12 @@ def _substitute_byo_minimal(text: str, study_id: str) -> str:
     - YAML: ``id: byo-minimal``, ``benchmark: byo-minimal``, ``harness: byo-minimal``
     - Python: ``"harness": "byo-minimal"`` (the dict literal in the row builder)
     """
+    # YAML reads slugs such as 2026, 2026-12-28 and true as non-strings unless quoted.
+    yaml_id = study_id if isinstance(yaml.safe_load(study_id), str) else f'"{study_id}"'
     out = text
-    out = re.sub(r"^id: byo-minimal$", f"id: {study_id}", out, flags=re.M)
-    out = re.sub(r"^benchmark: byo-minimal$", f"benchmark: {study_id}", out, flags=re.M)
-    out = re.sub(r"^harness: byo-minimal$", f"harness: {study_id}", out, flags=re.M)
+    out = re.sub(r"^id: byo-minimal$", f"id: {yaml_id}", out, flags=re.M)
+    out = re.sub(r"^benchmark: byo-minimal$", f"benchmark: {yaml_id}", out, flags=re.M)
+    out = re.sub(r"^harness: byo-minimal$", f"harness: {yaml_id}", out, flags=re.M)
     out = out.replace('"harness": "byo-minimal"', f'"harness": "{study_id}"')
     return out
 

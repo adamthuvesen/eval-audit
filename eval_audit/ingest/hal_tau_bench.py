@@ -112,7 +112,8 @@ class HalTauBenchAdapter:
                 )
             )
 
-        frame = pl.DataFrame(records, strict=False)
+        # Scan every row: keys missing from the inferred struct are dropped silently.
+        frame = pl.DataFrame(records, strict=False, infer_schema_length=None)
         # Sort defensively: downstream group_by + bootstrap rely on stable ordering.
         frame = frame.sort(["agent_id", "task_id"])
         self.validate(frame)

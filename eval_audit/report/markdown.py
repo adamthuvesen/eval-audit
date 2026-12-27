@@ -99,7 +99,7 @@ def _render_provenance_and_cost_caveats(
 
     if presentation.cost_provenance == CostProvenance.AS_REPORTED_ONLY.value:
         parts.extend(render_as_reported_only_caveat(presentation.cost_recon_data))
-    if presentation.cost_provenance == CostProvenance.COST_NOT_AVAILABLE.value:
+    if presentation.pareto_suppressed:
         suppressed_agents = [s.agent_id for s in result.per_agent if s.total_cost_usd is None]
         parts.extend(render_cost_not_available_caveat(suppressed_agents))
     return parts

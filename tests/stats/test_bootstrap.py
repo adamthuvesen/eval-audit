@@ -108,3 +108,23 @@ def test_bootstrap__empty_paired_task_set_raises_clear_error() -> None:
         paired_task_bootstrap(empty, empty, outcome="success")
 
     assert "paired task" in str(exc_info.value)
+
+
+def test_bootstrap__zero_interval_bound_has_no_float_noise() -> None:
+    """A bound of zero must stay zero, or the interval stops crossing zero and the verdict flips."""
+    from eval_audit.stats import paired_task_bootstrap
+
+    def arm(successes_per_task: list[int]) -> pl.DataFrame:
+        return pl.DataFrame(
+            [
+                {"task_id": f"task_{task}", "success": run < successes}
+                for task, successes in enumerate(successes_per_task)
+                for run in range(3)
+            ]
+        )
+
+    result = paired_task_bootstrap(
+        arm([2, 3, 1, 3, 1]), arm([1, 1, 0, 1, 2]), outcome="success", n_iter=200, seed=42
+    )
+
+    assert result.delta_ci_low == 0.0

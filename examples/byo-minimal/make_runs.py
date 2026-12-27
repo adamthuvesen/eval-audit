@@ -83,7 +83,9 @@ def build_frame() -> pl.DataFrame:
                 tokens_out=150,
             )
         )
-    return pl.DataFrame(rows, strict=False)
+    # Scan every row: polars infers dict keys from the first 100 rows by default and
+    # silently drops keys that first appear later.
+    return pl.DataFrame(rows, strict=False, infer_schema_length=None)
 
 
 def main() -> None:

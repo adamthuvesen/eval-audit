@@ -121,8 +121,9 @@ def _render_bullets(items: list[str]) -> str:
     return "".join(rendered)
 
 
-def _render_ordered(items: list[str]) -> str:
-    return "<ol>" + "".join(f"<li>{_inline(item)}</li>" for item in items) + "</ol>"
+def _render_ordered(items: list[str], start: int) -> str:
+    opening = "<ol>" if start == 1 else f'<ol start="{start}">'
+    return opening + "".join(f"<li>{_inline(item)}</li>" for item in items) + "</ol>"
 
 
 def _render_blocks(lines: list[str]) -> str:
@@ -142,7 +143,7 @@ def _render_blocks(lines: list[str]) -> str:
             items, index = _collect_until_blank(lines, index)
             parts.append(_render_bullets(items))
             continue
-        if _ORDERED_BULLET_RE.match(stripped):
+        if first := _ORDERED_BULLET_RE.match(stripped):
             ordered_items: list[str] = []
             while index < len(lines):
                 match = _ORDERED_BULLET_RE.match(lines[index].strip())
@@ -150,7 +151,7 @@ def _render_blocks(lines: list[str]) -> str:
                     break
                 ordered_items.append(match.group("text"))
                 index += 1
-            parts.append(_render_ordered(ordered_items))
+            parts.append(_render_ordered(ordered_items, int(first.group("number"))))
             continue
         bold = _BOLD_LINE_RE.match(stripped)
         if bold is not None:

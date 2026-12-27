@@ -137,3 +137,33 @@ def test_pareto_helper_exclusion_preserves_cost_of_errored_only_runs() -> None:
     assert excluded["cost"].to_list() == headline["cost"].to_list()
     assert headline["success_rate"].to_list() == [0.5, 0.5]
     assert excluded["success_rate"].to_list() == [1.0, 1.0]
+
+
+def test_summarize_agent__total_cost_ignores_row_order() -> None:
+    """Equal-cost agents must tie, so their cost totals cannot depend on row order."""
+    costs = [0.1, 0.2, 0.3]
+    rows = pl.DataFrame(
+        [
+            _row("a", f"t{i}") | {"reconstructed_per_task_cost_usd": cost}
+            for i, cost in enumerate(costs)
+        ]
+    )
+    forward = summarize_agent("a", rows, 0.05).total_cost_usd
+    backward = summarize_agent("a", rows.reverse(), 0.05).total_cost_usd
+    assert forward == backward
+
+
+def test_summarize_agent__reported_total_ignores_run_order() -> None:
+    rows = pl.DataFrame(
+        [
+            _row("a", "t1", cost_provenance="as_reported_only")
+            | {
+                "run_id": f"run-{i}",
+                "reconstructed_per_task_cost_usd": None,
+                "reported_run_total_cost_usd": cost,
+            }
+            for i, cost in enumerate([0.1, 0.2, 0.3])
+        ]
+    )
+    totals = {summarize_agent("a", rows, 0.05).total_cost_usd for _ in range(50)}
+    assert totals == {0.6}

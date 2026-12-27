@@ -9,6 +9,9 @@ import polars as pl
 
 from eval_audit.stats.outcomes import numeric_outcome_expr
 
+# Task means over replicate runs are not exact floats, so a zero delta can come out near 1e-16.
+_ZERO_TOLERANCE = 1e-12
+
 
 class BootstrapResult(NamedTuple):
     delta_point_estimate: float
@@ -56,6 +59,10 @@ def paired_outcome_vectors(
     return a_means["_a"].to_numpy(), b_means["_b"].to_numpy()
 
 
+def _snap_zero(value: float) -> float:
+    return 0.0 if abs(value) < _ZERO_TOLERANCE else value
+
+
 def _bootstrap_deltas(
     a_vec: np.ndarray,
     b_vec: np.ndarray,
@@ -88,10 +95,10 @@ def paired_task_bootstrap(
     if not 0.0 < alpha < 1.0:
         raise ValueError(f"alpha must be > 0 and < 1 (got {alpha})")
     a_vec, b_vec = paired_outcome_vectors(arm_a, arm_b, outcome=outcome)
-    point = float(a_vec.mean() - b_vec.mean())
+    point = _snap_zero(float(a_vec.mean() - b_vec.mean()))
     deltas = _bootstrap_deltas(a_vec, b_vec, n_iter=n_iter, seed=seed)
-    lo = float(np.quantile(deltas, alpha / 2))
-    hi = float(np.quantile(deltas, 1 - alpha / 2))
+    lo = _snap_zero(float(np.quantile(deltas, alpha / 2)))
+    hi = _snap_zero(float(np.quantile(deltas, 1 - alpha / 2)))
 
     return BootstrapResult(
         delta_point_estimate=point,

@@ -93,3 +93,15 @@ def test_generic_loader__polars_token_struct_null_padding_is_accepted(
     loaded = load_run_records(path)
     assert loaded.height == len(rows)
     assert loaded["tokens_in_by_model"][0]["first-model"] == 2
+
+
+def test_generic_loader__accepts_rerun_metadata_keys_present_on_some_rows(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Parquet pads a struct key missing from a row with null, which means the key is absent."""
+    rows = pl.read_parquet(repo_root / "examples" / "byo-minimal" / "runs.parquet").to_dicts()
+    rows[3]["rerun_metadata"] = {**rows[3]["rerun_metadata"], "note": "retried"}
+    path = tmp_path / "partial-metadata.parquet"
+    pl.DataFrame(rows, strict=False).write_parquet(path)
+
+    assert load_run_records(path)["rerun_metadata"][3]["note"] == "retried"

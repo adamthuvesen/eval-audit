@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from math import fsum
 
 import polars as pl
 
@@ -87,8 +88,9 @@ def _total_cost_usd(
         per_run = rows.group_by("run_id").agg(
             pl.col("reported_run_total_cost_usd").first().alias("_r")
         )
-        return float(per_run["_r"].sum())
-    return float(graded["reconstructed_per_task_cost_usd"].sum())
+        return fsum(per_run["_r"].to_list())
+    # fsum does not depend on row order, so equal-cost agents stay tied on the Pareto frontier.
+    return fsum(graded["reconstructed_per_task_cost_usd"].to_list())
 
 
 def summarize_agent(

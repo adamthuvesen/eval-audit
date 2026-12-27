@@ -172,3 +172,17 @@ def test_init__accepts_existing_empty_directory(runner: CliRunner, tmp_path: Pat
     result = runner.invoke(app, ["init", "my-study", "--cwd", str(tmp_path)])
     assert result.exit_code == 0, result.output
     assert (target / "study.yaml").exists()
+
+
+@pytest.mark.parametrize("slug", ["2026", "2026-12-28", "true", "null"])
+def test_init__slug_that_yaml_reads_as_non_string_still_validates(
+    runner: CliRunner, tmp_path: Path, slug: str
+) -> None:
+    from eval_audit.cli import app
+    from eval_audit.schema import StudySpec
+
+    result = runner.invoke(app, ["init", slug, "--cwd", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+
+    study = StudySpec.from_yaml(tmp_path / slug / "study.yaml")
+    assert (study.id, study.benchmark, study.harness) == (slug, slug, slug)
