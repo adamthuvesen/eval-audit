@@ -60,6 +60,9 @@ claims in `study.yaml` and supply per-task outcomes in `runs.parquet`.
 Both models must cover the same tasks. The audit
 [refuses cross-harness claims](reports/cross-harness-confound/notes.md).
 
-See the [audit guide](docs/audit-guide.md) for installation, CI gates, and
-more reports, or the [statistical notes](docs/design-stats.md) for pairing,
-multiple comparisons, and sensitivity checks.
+## Documentation
+
+- [Audit guide](docs/audit-guide.md) covers installation, CI gates, and example reports.
+- [Study schema](docs/STUDY_SCHEMA.md) explains how to declare claims and set inference and cost options in `study.yaml`.
+- [Run data format](docs/INPUT_CONTRACT.md) lists the required fields and constraints for `runs.parquet`.
+- [Statistical methods](docs/design-stats.md) explain task pairing, multiple comparisons, and sensitivity checks.
