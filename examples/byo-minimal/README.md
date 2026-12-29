@@ -60,7 +60,7 @@ survives standard reviewer perturbations across five fixed dimensions.
    ```
 
    Both `report` and `audit` validate evidence and publish a complete artifact set.
-   Synthetic recovery runs in `make check`, without requiring pytest in the installed CLI.
+   Synthetic recovery runs in `make slow`, without requiring pytest in the installed CLI.
 
 For the formal field-by-field `RunRecord` reference (every column, what
 analysis uses it for, BYO guidance for awkward fields), see
