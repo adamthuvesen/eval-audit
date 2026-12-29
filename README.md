@@ -24,6 +24,19 @@ had the lower reported total. The [full audit](reports/tau-bench-airline-tool-ca
 uses HAL's totals (`as_reported_only`) because the reconstructed costs failed
 to match them.
 
+## How it works
+
+1. **Pair the outcomes.** The audit matches results by task ID within one
+   harness. It averages repeated runs of each task so that tasks with more
+   runs carry no extra weight in the comparison.
+2. **Estimate uncertainty.** It resamples whole task pairs to estimate a
+   confidence interval for the success rate difference. It adjusts p-values
+   across the claims you grouped together in the study.
+3. **Choose a verdict.** The audit first checks whether another option is
+   at least as good and costs less, or performs better at the same cost.
+   Otherwise, it weighs the adjusted test, the interval, and any documented
+   cost gap. Missing costs rule out cost-based verdicts.
+
 ## Reproduce the audit
 
 From the repository root with [uv](https://docs.astral.sh/uv/) and Python 3.14+,
@@ -42,9 +55,8 @@ The same directory contains `check.json`, `analysis.json`, and `summary.json`.
 
 Start with the [worked example](examples/byo-minimal/README.md) to declare
 claims in `study.yaml` and supply per-task outcomes in `runs.parquet`.
-The audit supports success rates on matching task sets within one harness.
-It [refuses cross-harness claims](reports/cross-harness-confound/notes.md)
-and suppresses cost-based verdicts when costs are unavailable.
+Both models must cover the same tasks. The audit
+[refuses cross-harness claims](reports/cross-harness-confound/notes.md).
 
 See the [audit guide](docs/audit-guide.md) for installation, CI gates, and
 more reports, or the [statistical notes](docs/design-stats.md) for pairing,
