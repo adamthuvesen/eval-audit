@@ -1,6 +1,6 @@
 # eval-audit
 
-[![License: MIT](docs/badges/license.svg)](LICENSE) [![Python 3.14+](docs/badges/python.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/github/license/adamthuvesen/eval-audit)](LICENSE) [![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue)](pyproject.toml)
 
 Does a higher benchmark score justify switching models? `eval-audit` takes
 results you already have, pairs them by task, and writes a Markdown report
