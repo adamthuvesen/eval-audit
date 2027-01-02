@@ -19,7 +19,7 @@ jobs:
   check:
     name: make check (fast lane)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
 
     steps:
       # Actions are pinned to immutable commit SHAs (not major-version tags)
@@ -52,9 +52,8 @@ jobs:
 
   slow:
     name: make slow (wheel install + synthetic validation)
-    needs: check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 3
 
     steps:
       - name: Checkout

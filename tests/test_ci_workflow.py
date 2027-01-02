@@ -14,9 +14,13 @@ def test_ci_workflow__runs_only_make_targets(repo_root: Path) -> None:
         name: [step["run"] for step in job["steps"] if "run" in step]
         for name, job in workflow["jobs"].items()
     }
-    assert workflow["jobs"]["slow"].get("needs") == "check", (
-        "The slow job must declare `needs: check` so the fast lane runs first."
-    )
+    assert {"check", "slow"} <= actual.keys(), "CI must run both test lanes."
+    for lane in ("check", "slow"):
+        job = workflow["jobs"][lane]
+        assert not job.get("needs"), f"{lane} must be able to start independently."
+        assert "if" not in job and not job.get("continue-on-error"), (
+            f"{lane} must run unconditionally and block failures."
+        )
     for name, runs in actual.items():
         setup = [
             run
