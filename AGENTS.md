@@ -11,10 +11,10 @@ Domain terms are in `GLOSSARY.md`. A change that adds, renames, or redefines a t
 
 ```bash
 make setup     # locked install, dev extras
-make check     # fast lane and first CI job: lock, ruff, import contracts, format, basedpyright, pytest
+make check     # fast lane: lock, ruff, import contracts, format, basedpyright, pytest
 make fix       # ruff --fix and ruff format
 make verify    # drive the real CLI (ARGS=all|list|control|<drive>)
-make slow      # slow lane, after check in CI: tests marked `verify` (wheel install, synthetic recovery), then `verify all` + `verify control`
+make slow      # slow lane, parallel to check in CI: tests marked `verify` (wheel install, synthetic recovery), then `verify all` + `verify control`
 
 uv run --locked eval-audit spec schema --model study|run|summary
 uv run --locked eval-audit report studies/gaia-hal-generalist.yaml --out-dir /tmp/eval-audit-reports

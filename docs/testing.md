@@ -24,12 +24,13 @@ regenerates it. Review the rendered diff before you commit it.
 
 ## Test lanes
 
-`make check` is the fast lane and the first CI job. It runs lock, lint,
+`make check` is the fast lane. It runs lock, lint,
 import-contract, format, and type checks, then pytest in parallel through
 pytest-xdist.
 
-`make slow` is the slow lane. CI runs it after the fast lane passes.
-It runs only the tests marked `verify`:
+`make slow` is the slow lane. CI starts both lanes together. Each sets up its own
+locked environment and must pass independently.
+The slow lane runs the tests marked `verify` and the CLI drives with their negative control.
 
 - `tests/packaging/`: sdist hygiene and the installed-wheel workflow.
 - `tests/synthetic_validation/`: recovery and finite-sample calibration
